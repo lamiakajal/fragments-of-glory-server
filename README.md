@@ -2,8 +2,8 @@
 
 The API server for **Fragments of Glory**, created by **Lamia Kajal**.
 
-> Status: **Phase 1 — foundation.** Only `GET /health` exists. The client works
-> without this server; scene data is served from here starting in Phase 3.
+> Status: **Phase 3 — scene API.** `GET /health` and a read-only scene API exist.
+> The client works without this server and falls back to its own local data.
 
 The website lives in a separate repository:
 [`fragments-of-glory-client`](https://github.com/lamiakajal/fragments-of-glory-client).
@@ -11,6 +11,7 @@ The website lives in a separate repository:
 ## Features (current)
 
 - `GET /health` status endpoint
+- Read-only scene API with validated data and a short cache header
 - Validated environment configuration
 - Centralized JSON error handling
 - Route → controller → service structure ready for growth
@@ -46,6 +47,18 @@ Expected response (values vary):
 }
 ```
 
+## API
+
+| Method | Path                 | Response                                              |
+| ------ | -------------------- | ----------------------------------------------------- |
+| GET    | `/health`            | `{ status, service, uptimeSeconds, timestamp }`       |
+| GET    | `/api/v1/scenes`     | `{ data: Scene[], pending: PendingChapter[] }`        |
+| GET    | `/api/v1/scenes/:id` | `{ data: Scene }`, or 404 with code `SCENE_NOT_FOUND` |
+
+Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
+`data` holds the seven Babylon scenes that have final artwork. `pending` lists chapters that are planned but do not have artwork yet. A pending chapter is never served as a scene.
+The `Scene` shape is defined in `src/schemas/scene.ts` and must stay in sync with the client's schema. Artwork files themselves live in the client repository (`public/art`), and the API only returns their paths.
+
 ## Commands
 
 | Command                | Purpose                                        |
@@ -78,6 +91,8 @@ src/
   routes/       URL → controller mapping
   controllers/  HTTP request/response handling
   services/     Business logic
+  schemas/      Zod schemas that define the API data shape
+  data/         Scene data kept in code (no database yet)
   middleware/   Error and 404 handlers
   errors/       AppError for safe client-facing errors
   app.ts        Builds the Express app (testable)
