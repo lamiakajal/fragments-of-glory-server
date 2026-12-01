@@ -18,14 +18,11 @@ describe('GET /api/v1/scenes', () => {
     expect(sceneListSchema.safeParse(res.body.data).success).toBe(true);
   });
 
-  it('lists the unfinished chapter separately as pending', async () => {
+  it('returns an empty pending list after Chapter Eight is added', async () => {
     const res = await request(app).get('/api/v1/scenes');
     expect(pendingChapterListSchema.safeParse(res.body.pending).success).toBe(true);
-    expect(res.body.pending.map((item: { id: string }) => item.id)).toEqual([
-      'political-transition',
-    ]);
-    const sceneIds = res.body.data.map((item: { id: string }) => item.id);
-    for (const item of pendingChapters) expect(sceneIds).not.toContain(item.id);
+    expect(res.body.pending).toEqual([]);
+    expect(pendingChapters).toEqual([]);
   });
 
   it('sets a short cache header', async () => {
@@ -35,7 +32,7 @@ describe('GET /api/v1/scenes', () => {
 });
 
 describe('scene data', () => {
-  it('contains the eight scenes that have final artwork, in story order', () => {
+  it('contains all nine scenes with final artwork, in story order', () => {
     expect(scenes.map((scene) => scene.id)).toEqual([
       'river-city',
       'hammurabi-court',
@@ -44,6 +41,7 @@ describe('scene data', () => {
       'ishtar-gate',
       'royal-gardens',
       'city-walls-pressure',
+      'political-transition',
       'ruins-legacy',
     ]);
   });
@@ -70,9 +68,10 @@ describe('GET /api/v1/scenes/:id', () => {
     expect(res.body.error.code).toBe('SCENE_NOT_FOUND');
   });
 
-  it('does not serve a pending chapter as a scene', async () => {
+  it('serves Chapter Eight as a completed scene', async () => {
     const res = await request(app).get('/api/v1/scenes/political-transition');
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe('political-transition');
   });
 });
 
