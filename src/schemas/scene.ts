@@ -28,6 +28,8 @@ const artworkSourceSchema = z.object({
 
 export const sceneSchema = z.object({
   id: z.string().min(1),
+  // Position in the story, so ready and pending chapters can be shown in order.
+  chapterNumber: z.number().int().positive(),
   chapter: z.string().min(1),
   title: z.string().min(1),
   summary: z.string().min(1),
@@ -47,6 +49,7 @@ export const sceneSchema = z.object({
 // A chapter that is part of the story but has no final artwork yet.
 export const pendingChapterSchema = z.object({
   id: z.string().min(1),
+  chapterNumber: z.number().int().positive(),
   chapter: z.string().min(1),
   title: z.string().min(1),
   note: z.string().min(1),

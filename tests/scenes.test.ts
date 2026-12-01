@@ -18,12 +18,11 @@ describe('GET /api/v1/scenes', () => {
     expect(sceneListSchema.safeParse(res.body.data).success).toBe(true);
   });
 
-  it('lists the two unfinished chapters separately as pending', async () => {
+  it('lists the unfinished chapter separately as pending', async () => {
     const res = await request(app).get('/api/v1/scenes');
     expect(pendingChapterListSchema.safeParse(res.body.pending).success).toBe(true);
     expect(res.body.pending.map((item: { id: string }) => item.id)).toEqual([
       'political-transition',
-      'legacy-ruins',
     ]);
     const sceneIds = res.body.data.map((item: { id: string }) => item.id);
     for (const item of pendingChapters) expect(sceneIds).not.toContain(item.id);
@@ -36,7 +35,7 @@ describe('GET /api/v1/scenes', () => {
 });
 
 describe('scene data', () => {
-  it('contains the seven approved Babylon scenes in order', () => {
+  it('contains the eight scenes that have final artwork, in story order', () => {
     expect(scenes.map((scene) => scene.id)).toEqual([
       'river-city',
       'hammurabi-court',
@@ -45,6 +44,7 @@ describe('scene data', () => {
       'ishtar-gate',
       'royal-gardens',
       'city-walls-pressure',
+      'ruins-legacy',
     ]);
   });
 
