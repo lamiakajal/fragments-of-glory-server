@@ -56,7 +56,7 @@ Expected response (values vary):
 | GET    | `/api/v1/scenes/:id` | `{ data: Scene }`, or 404 with code `SCENE_NOT_FOUND` |
 
 Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
-`data` holds the seven Babylon scenes that have final artwork. `pending` lists chapters that are planned but do not have artwork yet. A pending chapter is never served as a scene.
+`data` holds the Babylon scenes that have final artwork (eight at the moment). `pending` lists chapters that are planned but do not have artwork yet. A pending chapter is never served as a scene.
 The `Scene` shape is defined in `src/schemas/scene.ts` and must stay in sync with the client's schema. Artwork files themselves live in the client repository (`public/art`), and the API only returns their paths.
 
 ## Commands
